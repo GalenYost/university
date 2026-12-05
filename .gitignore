@@ -21,3 +21,4 @@ main
 __pycache__/
 
 .vscode/
+docs/
