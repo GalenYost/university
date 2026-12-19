@@ -1,0 +1,167 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:lab3.ViewModels"
+        xmlns:m="using:lab3.Models"
+        x:Class="lab3.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="Нотаріальна контора (Redis NoSQL)"
+        Width="1220" Height="740"
+        RequestedThemeVariant="Dark">
+
+    <DockPanel Margin="12">
+        <Border DockPanel.Dock="Bottom" Background="#252526" Padding="10,6" Margin="0,8,0,0" CornerRadius="4">
+            <TextBlock Text="{Binding StatusMessage}" Foreground="#CCCCCC"/>
+        </Border>
+
+        <TabControl>
+            <TabItem Header="Угоди та документи">
+                <Grid ColumnDefinitions="2.5*, 1*" Margin="0,10,0,0">
+                    <DockPanel Grid.Column="0" Margin="0,0,12,0">
+                        <Button DockPanel.Dock="Top" Content="+ Додати угоду" Click="OnAddDealClick" HorizontalAlignment="Left" Margin="0,0,0,10" Background="#2E6B3E"/>
+
+                        <DataGrid ItemsSource="{Binding Deals}" SelectedItem="{Binding SelectedDeal}" AutoGenerateColumns="False" IsReadOnly="True" GridLinesVisibility="All" CanUserResizeColumns="True">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="50"/>
+                                <DataGridTextColumn Header="Клієнт" Binding="{Binding ClientName}" Width="*"/>
+                                <DataGridTextColumn Header="Послуга" Binding="{Binding ServiceTitle}" Width="*"/>
+                                <DataGridTextColumn Header="Нотаріус" Binding="{Binding NotaryName}" Width="*"/>
+                                <DataGridTextColumn Header="Сума" Binding="{Binding Amount}" Width="90"/>
+                                <DataGridTextColumn Header="Дохід" Binding="{Binding Commission}" Width="90"/>
+                                <DataGridTextColumn Header="Статус" Binding="{Binding Status}" Width="140"/>
+                                <DataGridTemplateColumn Header="Дії" Width="175">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate x:DataType="m:DealModel">
+                                            <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                <Button Content="Оновити" Click="OnEditDealClick" Tag="{Binding}" Padding="8,4"/>
+                                                <Button Content="Видалити" Click="OnDeleteDealClick" Tag="{Binding}" Padding="8,4" Background="#7A2E2E"/>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </DockPanel>
+
+                    <Border Grid.Column="1" Background="#252526" Padding="12" CornerRadius="6">
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="Деталі обраної угоди" FontSize="16" FontWeight="Bold"/>
+                            <TextBlock Text="{Binding SelectedDeal.Description, FallbackValue='Оберіть рядок у таблиці'}" TextWrapping="Wrap" Foreground="#AAAAAA"/>
+
+                            <TextBlock Text="Історія статусів (Redis List):" FontWeight="SemiBold" Margin="0,6,0,0"/>
+                            <ListBox ItemsSource="{Binding SelectedDealHistory}" Height="200"/>
+
+                            <TextBlock Text="Прикріплені документи (Redis Set):" FontWeight="SemiBold" Margin="0,6,0,0"/>
+                            <ListBox ItemsSource="{Binding SelectedDealDocs}" Height="200"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </TabItem>
+
+            <TabItem Header="Клієнти">
+                <DockPanel Margin="0,10,0,0">
+                    <Button DockPanel.Dock="Top" Content="+ Додати клієнта" Click="OnAddClientClick" HorizontalAlignment="Left" Margin="0,0,0,10" Background="#2E6B3E"/>
+
+                    <DataGrid ItemsSource="{Binding Clients}" AutoGenerateColumns="False" IsReadOnly="True" GridLinesVisibility="All" CanUserResizeColumns="True">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="50"/>
+                            <DataGridTextColumn Header="Назва / ПІБ" Binding="{Binding Name}" Width="*"/>
+                            <DataGridTextColumn Header="Тип" Binding="{Binding ClientType}" Width="140"/>
+                            <DataGridTextColumn Header="РНОКПП / ЄДРПОУ" Binding="{Binding TaxId}" Width="140"/>
+                            <DataGridTextColumn Header="Діяльність" Binding="{Binding Activity}" Width="*"/>
+                            <DataGridTextColumn Header="Адреса" Binding="{Binding Address}" Width="*"/>
+                            <DataGridTextColumn Header="Телефон" Binding="{Binding Phone}" Width="135"/>
+                            <DataGridTemplateColumn Header="Дії" Width="175">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate x:DataType="m:ClientModel">
+                                        <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                            <Button Content="Оновити" Click="OnEditClientClick" Tag="{Binding}" Padding="8,4"/>
+                                            <Button Content="Видалити" Click="OnDeleteClientClick" Tag="{Binding}" Padding="8,4" Background="#7A2E2E"/>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </TabItem>
+
+            <TabItem Header="Послуги">
+                <DockPanel Margin="0,10,0,0">
+                    <Button DockPanel.Dock="Top" Content="+ Додати послугу" Click="OnAddServiceClick" HorizontalAlignment="Left" Margin="0,0,0,10" Background="#2E6B3E"/>
+
+                    <DataGrid ItemsSource="{Binding Services}" AutoGenerateColumns="False" IsReadOnly="True" GridLinesVisibility="All" CanUserResizeColumns="True">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="50"/>
+                            <DataGridTextColumn Header="Назва послуги" Binding="{Binding Title}" Width="1.5*"/>
+                            <DataGridTextColumn Header="Категорія" Binding="{Binding Category}" Width="150"/>
+                            <DataGridTextColumn Header="Базова ціна" Binding="{Binding BasePrice}" Width="110"/>
+                            <DataGridTextColumn Header="Опис" Binding="{Binding Description}" Width="2*"/>
+                            <DataGridTemplateColumn Header="Дії" Width="175">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate x:DataType="m:ServiceModel">
+                                        <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                            <Button Content="Оновити" Click="OnEditServiceClick" Tag="{Binding}" Padding="8,4"/>
+                                            <Button Content="Видалити" Click="OnDeleteServiceClick" Tag="{Binding}" Padding="8,4" Background="#7A2E2E"/>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </TabItem>
+
+            <TabItem Header="Нотаріуси">
+                <DockPanel Margin="0,10,0,0">
+                    <Button DockPanel.Dock="Top" Content="+ Додати нотаріуса" Click="OnAddNotaryClick" HorizontalAlignment="Left" Margin="0,0,0,10" Background="#2E6B3E"/>
+
+                    <DataGrid ItemsSource="{Binding Notaries}" AutoGenerateColumns="False" IsReadOnly="True" GridLinesVisibility="All" CanUserResizeColumns="True">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="50"/>
+                            <DataGridTextColumn Header="ПІБ" Binding="{Binding FullName}" Width="1.5*"/>
+                            <DataGridTextColumn Header="Свідоцтво" Binding="{Binding LicenseNumber}" Width="120"/>
+                            <DataGridTextColumn Header="Спеціалізація" Binding="{Binding Specialization}" Width="1.5*"/>
+                            <DataGridTextColumn Header="Телефон" Binding="{Binding Phone}" Width="135"/>
+                            <DataGridTextColumn Header="Статус" Binding="{Binding Status}" Width="120"/>
+                            <DataGridTemplateColumn Header="Дії" Width="175">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate x:DataType="m:NotaryModel">
+                                        <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                            <Button Content="Оновити" Click="OnEditNotaryClick" Tag="{Binding}" Padding="8,4"/>
+                                            <Button Content="Видалити" Click="OnDeleteNotaryClick" Tag="{Binding}" Padding="8,4" Background="#7A2E2E"/>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </TabItem>
+
+            <TabItem Header="Запити до БД">
+                <DockPanel Margin="0,10,0,0">
+                    <Border DockPanel.Dock="Top" Background="#252526" Padding="10" CornerRadius="6" Margin="0,0,0,10">
+                        <StackPanel Spacing="8">
+                            <Grid ColumnDefinitions="2*, 1*, Auto" ColumnSpacing="10">
+                                <ComboBox x:Name="QuerySelector" Grid.Column="0" HorizontalAlignment="Stretch" SelectedIndex="0" SelectionChanged="OnQuerySelectionChanged">
+                                    <ComboBoxItem Content="1. [Простий] Пошук угод за статусом"/>
+                                    <ComboBoxItem Content="2. [Простий] Послуги з ціною не менше вказаної"/>
+                                    <ComboBoxItem Content="3. [Зв'язок] Усі угоди обраного нотаріуса (ПІБ або ID)"/>
+                                    <ComboBoxItem Content="4. [Складений] Активні угоди із сумою понад поріг"/>
+                                    <ComboBoxItem Content="5. [Hash + Set] Угоди з кількістю документів не менше N"/>
+                                    <ComboBoxItem Content="6. [Агрегація] Статистика ефективності роботи нотаріусів"/>
+                                    <ComboBoxItem Content="7. [JOIN + Рейтинг] Фінансовий звіт по клієнтах контори"/>
+                                </ComboBox>
+                                <TextBox x:Name="QueryParamBox" Grid.Column="1" Text="Завершено" Watermark="Параметр запиту"/>
+                                <Button Grid.Column="2" Content="Виконати запит" Click="OnExecuteQueryClick" Background="#2E6B3E"/>
+                            </Grid>
+                            <TextBlock x:Name="QueryHintText" Text="Параметр: назва або частина статусу (наприклад: Завершено, Очікує, Прийнято)" Foreground="#AAAAAA" FontSize="12"/>
+                        </StackPanel>
+                    </Border>
+
+                    <DataGrid x:Name="QueryResultsGrid" AutoGenerateColumns="False" IsReadOnly="True" GridLinesVisibility="All" CanUserResizeColumns="True"/>
+                </DockPanel>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</Window>
