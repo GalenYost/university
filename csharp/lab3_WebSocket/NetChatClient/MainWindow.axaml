@@ -1,0 +1,85 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="NetChatClient.MainWindow"
+        Title="NetChatClient — WebSocket (Лаб 3)"
+        Width="760"
+        Height="560"
+        MinWidth="580"
+        MinHeight="420">
+
+    <LayoutTransformControl x:Name="ZoomTransformControl">
+        <LayoutTransformControl.LayoutTransform>
+            <ScaleTransform ScaleX="1" ScaleY="1" />
+        </LayoutTransformControl.LayoutTransform>
+
+        <Grid RowDefinitions="Auto,*,Auto,Auto" Margin="14" RowSpacing="10">
+
+        <!-- Верхня панель: Підключення та Індикатор стану (Варіант 1) -->
+        <Border Grid.Row="0" Padding="10" CornerRadius="8" BorderThickness="1" BorderBrush="#44888888">
+            <Grid RowDefinitions="Auto,Auto" RowSpacing="8">
+                <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="8">
+                    <TextBox x:Name="TxtServerUrl"
+                             Grid.Column="0"
+                             PlaceholderText="ws://localhost:5000/ws"
+                             Text="ws://localhost:5000/ws" />
+                    <Button x:Name="BtnProfileForm"
+                            Grid.Column="1"
+                            Content="Заповнити форму"
+                            Click="BtnProfileForm_Click" />
+                    <Button x:Name="BtnConnect"
+                            Grid.Column="2"
+                            Content="Підключитися"
+                            Click="BtnConnect_Click" />
+                    <Button x:Name="BtnDisconnect"
+                            Grid.Column="3"
+                            Content="Відключитися"
+                            IsEnabled="False"
+                            Click="BtnDisconnect_Click" />
+                </Grid>
+
+                <!-- Варіант 1: Індикатор стану підключення та передачі даних -->
+                <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <Ellipse x:Name="StatusDot" Width="12" Height="12" Fill="#D9534F" />
+                    <TextBlock Text="Стан:" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    <TextBlock x:Name="TxtStatus" Text="Відключено" VerticalAlignment="Center" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Історія повідомлень -->
+        <ListBox x:Name="LstMessages"
+                 Grid.Row="1"
+                 CornerRadius="8"
+                 BorderThickness="1"
+                 BorderBrush="#44888888" />
+
+        <!-- Панель відправки повідомлення -->
+        <Grid Grid.Row="2" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+            <TextBox x:Name="TxtMessage"
+                     Grid.Column="0"
+                     PlaceholderText="Введіть повідомлення..."
+                     KeyDown="TxtMessage_KeyDown" />
+            <Button x:Name="BtnSend"
+                    Grid.Column="1"
+                    Content="Надіслати"
+                    IsEnabled="False"
+                    Click="BtnSend_Click" />
+        </Grid>
+
+        <!-- Панель для демонстрації обробки помилок (п. 5 методички) -->
+        <Expander Grid.Row="3" Header="Демонстрація помилок" IsExpanded="False">
+            <WrapPanel Orientation="Horizontal" Margin="0,6,0,0">
+                <Button Content="Тайм-аут (1с)" Margin="0,0,8,4" Click="BtnTestTimeout_Click" />
+                <Button Content="Некоректний URI" Margin="0,0,8,4" Click="BtnTestInvalidUri_Click" />
+                <Button Content="Битий JSON (локально)" Margin="0,0,8,4" Click="BtnTestLocalJson_Click" />
+                <Button x:Name="BtnTestServerJson"
+                        Content="Битий JSON (на сервер)"
+                        Margin="0,0,8,4"
+                        IsEnabled="False"
+                        Click="BtnTestServerJson_Click" />
+            </WrapPanel>
+        </Expander>
+
+        </Grid>
+    </LayoutTransformControl>
+</Window>

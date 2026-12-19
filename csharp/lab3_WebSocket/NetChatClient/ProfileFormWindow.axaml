@@ -1,0 +1,38 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="NetChatClient.ProfileFormWindow"
+        Title="Форма профілю користувача"
+        Width="400"
+        Height="320"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner">
+
+    <StackPanel Margin="18" Spacing="10">
+        <TextBlock Text="Заповніть дані для підключення до чату:" FontWeight="SemiBold" />
+
+        <StackPanel Spacing="4">
+            <TextBlock Text="Ім'я" />
+            <TextBox x:Name="TxtFormName" PlaceholderText="Наприклад: Студент" />
+        </StackPanel>
+
+        <StackPanel Spacing="4">
+            <TextBlock Text="Email" />
+            <TextBox x:Name="TxtFormEmail" PlaceholderText="user@example.com" />
+        </StackPanel>
+
+        <StackPanel Spacing="4">
+            <TextBlock Text="Телефон" />
+            <TextBox x:Name="TxtFormPhone" PlaceholderText="+380991234567" />
+        </StackPanel>
+
+        <TextBlock x:Name="TxtValidationError"
+                   Foreground="Crimson"
+                   TextWrapping="Wrap"
+                   IsVisible="False" />
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,6,0,0">
+            <Button Content="Скасувати" Click="BtnCancel_Click" />
+            <Button Content="Зберегти" Click="BtnSave_Click" />
+        </StackPanel>
+    </StackPanel>
+</Window>

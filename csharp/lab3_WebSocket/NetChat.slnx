@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="NetChatClient/NetChatClient.csproj" />
+  <Project Path="NetChatServer/NetChatServer.csproj" />
+  <Project Path="NetChatShared/NetChatShared.csproj" />
+</Solution>
